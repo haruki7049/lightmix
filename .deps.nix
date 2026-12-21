@@ -15,10 +15,10 @@ linkFarm "zig-packages" [
     };
   }
   {
-    name = "zigggwavvv-3.0.0-iR5xWnp2AgClpXY_jdEOQvIJBfvYHCGawUuhUtOS0wKZ";
+    name = "zigggwavvv-3.0.0-iR5xWop7AgCwusr7AYJeVm0Lq0ioty3cyF3CosKZ41Zb";
     path = fetchzip {
-      url = "https://github.com/haruki7049/zigggwavvv/archive/refs/tags/3.0.0.tar.gz";
-      hash = "sha256-Na6XNssRmtzjFbiS9lDZAhlf4Jbla15BgTFNcEuwUB4=";
+      url = "https://github.com/haruki7049/zigggwavvv/archive/ffa97e3081eb670250da4c9ed80875c1d7b383bf.tar.gz";
+      hash = "sha256-FPe3Z4QXiK5AFgSVocKu+k6PoPybwbFGr1tHvhRzzOA=";
     };
   }
 ]
