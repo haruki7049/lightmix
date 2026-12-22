@@ -1,7 +1,11 @@
 const std = @import("std");
 const zigggwavvv = @import("zigggwavvv");
-const playback = @import("./play/backend.zig");
+const pbi = @import("pbi");
 const testing = std.testing;
+
+/// The options lightmix passes to the pbi playback backends: the PulseAudio backend names the
+/// client and the stream "lightmix".
+pub const PBI_OPTIONS: pbi.PlayOptions = .{ .application_name = "lightmix" };
 
 /// Wave type function: Creates a Wave type for the specified sample type.
 ///
@@ -742,9 +746,10 @@ pub fn inner(comptime T: type) type {
         /// A developer preview helper: converts samples to f32 (`Wave(f32)` needs no conversion) and
         /// blocks until playback completes. The wave is only read; its ownership stays with the caller.
         ///
-        /// Playback goes through a Pure Zig backend chosen for the target at compile time:
-        /// PulseAudio (which also reaches PipeWire) with a fallback to ALSA on Linux, CoreAudio on macOS
-        /// and WinMM on Windows. No C library is linked.
+        /// Playback goes through the pbi package, a Pure Zig backend chosen for the target at compile
+        /// time: PulseAudio (which also reaches PipeWire) with a fallback to ALSA on Linux, CoreAudio on
+        /// macOS and WinMM on Windows. No C library is linked. The PulseAudio client and stream are
+        /// named "lightmix".
         ///
         /// Channels are adapted to the output device, so that a mono wave is audible on hardware
         /// that only accepts stereo. This is an exception to strict property matching, made
@@ -780,7 +785,7 @@ pub fn inner(comptime T: type) type {
 
             if (options.channels == .adapt) adapt: {
                 // When the device cannot be queried, playing reports the same error.
-                const range = (playback.outputChannels(io, self.sample_rate) catch break :adapt) orelse break :adapt;
+                const range = (pbi.outputChannels(io, self.sample_rate, PBI_OPTIONS) catch break :adapt) orelse break :adapt;
                 const target = range.clamp(self.channels);
                 if (target == self.channels) break :adapt;
 
@@ -798,11 +803,11 @@ pub fn inner(comptime T: type) type {
                 }
             }
 
-            try playback.Selected.play(allocator, io, .{
+            try pbi.Selected.play(allocator, io, .{
                 .samples = if (T == f32) self.samples else converted,
                 .sample_rate = self.sample_rate,
                 .channels = self.channels,
-            });
+            }, PBI_OPTIONS);
         }
 
         test "play returns immediately for an empty wave" {

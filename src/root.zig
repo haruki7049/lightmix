@@ -19,7 +19,8 @@
 //! ## Playback Helpers
 //!
 //! `ChannelRange` and `outputChannels` describe the channel counts that the output device
-//! used by `Wave(T).play` accepts.
+//! used by `Wave(T).play` accepts. Playback goes through the pbi package
+//! (https://github.com/haruki7049/pbi.zig).
 //!
 //! ## Build System
 //!
@@ -57,8 +58,11 @@ const std = @import("std");
 
 pub const Wave = @import("./wave.zig").inner;
 
-/// The inclusive range of channel counts an output device accepts.
-pub const ChannelRange = @import("./play/backend.zig").ChannelRange;
+const pbi = @import("pbi");
+
+/// The inclusive range of channel counts an output device accepts. A re-export of
+/// `pbi.ChannelRange`.
+pub const ChannelRange = pbi.ChannelRange;
 
 /// Returns the channel counts accepted by the output device that `Wave(T).play()` would use for
 /// a wave of `sample_rate`, or null when the playback backend converts channels itself and does
@@ -73,10 +77,9 @@ pub const ChannelRange = @import("./play/backend.zig").ChannelRange;
 pub fn outputChannels(sample_rate: u32) anyerror!?ChannelRange {
     var threaded = std.Io.Threaded.init(std.heap.smp_allocator, .{});
     defer threaded.deinit();
-    return try @import("./play/backend.zig").outputChannels(threaded.io(), sample_rate);
+    return try pbi.outputChannels(threaded.io(), sample_rate, @import("./wave.zig").PBI_OPTIONS);
 }
 
 test "Import tests" {
     _ = @import("./wave.zig");
-    _ = @import("./play/backend.zig");
 }

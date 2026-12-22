@@ -9,14 +9,16 @@ pub fn build(b: *std.Build) !void {
 
     // Dependencies
     const zigggwavvv = b.dependency("zigggwavvv", .{});
+    const pbi = b.dependency("pbi", .{});
 
-    // Library module declaration (Pure Zig, including the playback backends)
+    // Library module declaration (Pure Zig; playback goes through the pbi package)
     const lib_mod = b.addModule("lightmix", .{
         .root_source_file = b.path("src/root.zig"),
         .target = target,
         .optimize = optimize,
         .imports = &.{
             .{ .name = "zigggwavvv", .module = zigggwavvv.module("zigggwavvv") },
+            .{ .name = "pbi", .module = pbi.module("pbi") },
         },
     });
 
@@ -53,11 +55,8 @@ pub fn build(b: *std.Build) !void {
     const run_wave_integration_tests = b.addRunArtifact(wave_integration_test);
     test_step.dependOn(&run_wave_integration_tests.step);
 
-    // Playback tests. They need an audio output device, so they are separate from `test`.
-    const test_play_step = b.step("test-play", "Run playback tests (needs an audio output device)");
-
     // Examples
-    try example_verifications(b, target, optimize, lib_mod, test_step, test_play_step);
+    try example_verifications(b, target, optimize, lib_mod, test_step);
 
     // Docs
     const docs_step = b.step("docs", "Emit docs");
@@ -69,8 +68,9 @@ pub fn build(b: *std.Build) !void {
     docs_step.dependOn(&docs_install.step);
 }
 
-/// Examples' verifications
-fn example_verifications(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.lang.Optimize, lightmix_mod: *std.Build.Module, test_step: *std.Build.Step, test_play_step: *std.Build.Step) !void {
+/// Examples' verifications. The playback examples are only compiled: playing needs an audio
+/// output device, and the playback backends are tested in the pbi package.
+fn example_verifications(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.lang.Optimize, lightmix_mod: *std.Build.Module, test_step: *std.Build.Step) !void {
     const example_files = &[_][]const u8{
         "examples/01-getting-started/hello-wave/src/main.zig",
         "examples/01-getting-started/using-filters/src/main.zig",
@@ -102,12 +102,6 @@ fn example_verifications(b: *std.Build, target: std.Build.ResolvedTarget, optimi
             .root_module = example_mod,
         });
         test_step.dependOn(&example_exe.step);
-
-        if (std.mem.eql(u8, ex_path, "examples/05-advanced/runtime-play/src/main.zig")) {
-            const run_example = b.addRunArtifact(example_exe);
-            run_example.has_side_effects = true;
-            test_play_step.dependOn(&run_example.step);
-        }
     }
 
     const bt_gen_mod = b.createModule(.{
@@ -145,9 +139,9 @@ fn example_verifications(b: *std.Build, target: std.Build.ResolvedTarget, optimi
         } },
     });
     test_step.dependOn(bt_play_wave.step);
+    // Compile the executable of `addPlay` without running it.
     const bt_play = try addPlay(b, bt_play_wave, .{ .optimize = optimize });
-    bt_play.has_side_effects = true;
-    test_play_step.dependOn(&bt_play.step);
+    test_step.dependOn(&bt_play.producer.?.step);
 
     // Integration test for use_fact chunk option in addWave (#221)
     const bt_fact_wave = try addWave(b, bt_gen_mod, .{
