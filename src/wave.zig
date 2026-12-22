@@ -34,25 +34,6 @@ pub fn inner(comptime T: type) type {
         pub const LowLevelInterfaces = enum {
             wav,
 
-            /// Base header size in bytes of a standard WAV PCM file:
-            /// RIFF header (12 bytes) + fmt chunk (24 bytes) + data chunk header (8 bytes) = 44 bytes.
-            pub const WAV_BASE_HEADER_SIZE: usize = 44;
-
-            /// Total size in bytes of a WAV `fact` chunk:
-            /// chunk ID (4 bytes) + chunk size (4 bytes) + sample length uint32 (4 bytes) = 12 bytes.
-            pub const WAV_FACT_CHUNK_SIZE: usize = 12;
-
-            /// Header size in bytes of a WAV `PEAK` chunk before per-channel peak records:
-            /// chunk ID (4 bytes) + chunk size (4 bytes) + version uint32 (4 bytes) + timestamp uint32 (4 bytes) = 16 bytes.
-            pub const WAV_PEAK_CHUNK_HEADER_SIZE: usize = 16;
-
-            /// Size in bytes of a single channel peak record in a WAV `PEAK` chunk:
-            /// peak value f32 (4 bytes) + position uint32 (4 bytes) = 8 bytes.
-            pub const WAV_PEAK_POINT_SIZE_PER_CHANNEL: usize = 8;
-
-            /// Alias for `WAV_PEAK_POINT_SIZE_PER_CHANNEL`.
-            pub const WAV_PEAK_POINT_SIZE: usize = WAV_PEAK_POINT_SIZE_PER_CHANNEL;
-
             /// Reads wave data using the specified file format.
             ///
             /// ## Parameters
@@ -157,12 +138,12 @@ pub fn inner(comptime T: type) type {
                 return switch (self) {
                     .wav => {
                         const bytes_per_sample = (@as(usize, options.bits) + 7) / 8;
-                        var header_size: usize = WAV_BASE_HEADER_SIZE;
+                        var header_size: usize = zigggwavvv.WAV_BASE_HEADER_SIZE;
                         if (options.use_fact) {
-                            header_size += WAV_FACT_CHUNK_SIZE;
+                            header_size += zigggwavvv.WAV_FACT_CHUNK_SIZE;
                         }
                         if (options.use_peak) {
-                            header_size += WAV_PEAK_CHUNK_HEADER_SIZE + (@as(usize, wave.channels) * WAV_PEAK_POINT_SIZE_PER_CHANNEL);
+                            header_size += zigggwavvv.WAV_PEAK_CHUNK_HEADER_SIZE + (@as(usize, wave.channels) * zigggwavvv.WAV_PEAK_POINT_SIZE_PER_CHANNEL);
                         }
                         const data_len = wave.samples.len * bytes_per_sample;
                         const padding: usize = if (data_len % 2 == 1) 1 else 0;
@@ -1249,7 +1230,7 @@ pub fn inner(comptime T: type) type {
             const file_bytes = try tmpDir.dir.readFileAlloc(io, "float.wav", allocator, .limited(64 * 1024));
             defer allocator.free(file_bytes);
 
-            try testing.expect(file_bytes.len > LowLevelInterfaces.WAV_BASE_HEADER_SIZE);
+            try testing.expect(file_bytes.len > zigggwavvv.WAV_BASE_HEADER_SIZE);
         }
 
         test "write clamps finite out-of-range samples for pcm" {
@@ -1720,10 +1701,10 @@ pub fn inner(comptime T: type) type {
             });
             defer wave.deinit();
 
-            const base_size = LowLevelInterfaces.WAV_BASE_HEADER_SIZE;
-            const fact_size = LowLevelInterfaces.WAV_FACT_CHUNK_SIZE;
-            const peak_header = LowLevelInterfaces.WAV_PEAK_CHUNK_HEADER_SIZE;
-            const peak_point = LowLevelInterfaces.WAV_PEAK_POINT_SIZE_PER_CHANNEL;
+            const base_size = zigggwavvv.WAV_BASE_HEADER_SIZE;
+            const fact_size = zigggwavvv.WAV_FACT_CHUNK_SIZE;
+            const peak_header = zigggwavvv.WAV_PEAK_CHUNK_HEADER_SIZE;
+            const peak_point = zigggwavvv.WAV_PEAK_POINT_SIZE_PER_CHANNEL;
 
             // 16-bit: 44 header bytes + 4 samples * 2 bytes = 52 bytes
             try testing.expectEqual(wave.size(.wav, .{ .bits = 16 }), 52);
@@ -1762,11 +1743,10 @@ pub fn inner(comptime T: type) type {
         }
 
         test "WAV header size constants" {
-            try testing.expectEqual(LowLevelInterfaces.WAV_BASE_HEADER_SIZE, 44);
-            try testing.expectEqual(LowLevelInterfaces.WAV_FACT_CHUNK_SIZE, 12);
-            try testing.expectEqual(LowLevelInterfaces.WAV_PEAK_CHUNK_HEADER_SIZE, 16);
-            try testing.expectEqual(LowLevelInterfaces.WAV_PEAK_POINT_SIZE_PER_CHANNEL, 8);
-            try testing.expectEqual(LowLevelInterfaces.WAV_PEAK_POINT_SIZE, 8);
+            try testing.expectEqual(zigggwavvv.WAV_BASE_HEADER_SIZE, 44);
+            try testing.expectEqual(zigggwavvv.WAV_FACT_CHUNK_SIZE, 12);
+            try testing.expectEqual(zigggwavvv.WAV_PEAK_CHUNK_HEADER_SIZE, 16);
+            try testing.expectEqual(zigggwavvv.WAV_PEAK_POINT_SIZE_PER_CHANNEL, 8);
         }
 
         test "fill_zero_to_end error when start is greater than end" {
