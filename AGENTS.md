@@ -33,14 +33,13 @@ ______________________________________________________________________
 - `src/`
   - `root.zig`: Library root entry point.
   - `wave.zig`: Waveform data structures (`Wave`), synthesis routines, and sample manipulation.
-  - `play/`: Playback (a developer preview helper). `backend.zig` is the backend interface and selects the backend for the target; `backends/` has `linux.zig` (PulseAudio first, then ALSA), `pulseaudio.zig`, `alsa.zig`, `coreaudio.zig`, `winmm.zig` and `unsupported.zig`.
   - `assets/`: Embedded/bundled audio resources (`sine.wav`).
 - `tests/`
   - `wave.zig`: Integration and unit test suite for wave features.
   - `build_fact.zig`, `build_ieee_float.zig`, `build_peak.zig`, `build_peak_now.zig`: Programs that `build.zig` runs to test the build-time `addWave` options (`use_fact`, IEEE float output, `use_peak` and `currentTimestamp`).
   - `assets/`: Audio files used by the tests (`sine.wav`, `soundless.wav`).
 - `examples/`: Categorized runnable example projects demonstrating `lightmix` usage.
-- `build.zig` & `build.zig.zon`: Build definition script and package metadata.
+- `build.zig` & `build.zig.zon`: Build definition script and package metadata. The playback backends of `play()` are in the [pbi](https://github.com/haruki7049/pbi.zig) dependency, which also tests them on audio devices; `zig build test` only compiles the playback examples.
 - `flake.nix` & `shell.nix`: Nix development shell configurations.
 
 ______________________________________________________________________
@@ -56,7 +55,6 @@ Before marking any task as complete, AI agents **MUST** execute the relevant com
 | **Format Code** | `zig fmt .` | Auto-formats all Zig code in the repository |
 | **Generate Documentation** | `zig build docs` | Builds API documentation to check for doc errors |
 | **Build Library** | `zig build` | Builds the library and default artifacts |
-| **Run Playback Tests** | `zig build test-play` | Plays audio through `play()` and `addPlay`; needs an audio output device, so run it only where one exists (CI provides a virtual one) |
 
 ______________________________________________________________________
 

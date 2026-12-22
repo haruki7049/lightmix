@@ -24,7 +24,6 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/zig-ci.yml':
         - 'actions/checkout@v7.0.1'
-        - 'labsn/sound-ci-helpers@v1.0.5'
         - 'mlugg/setup-zig@v2.2.1'
 dependencies:
     'actions/checkout@v7.0.1':
@@ -64,11 +63,6 @@ dependencies:
         commit: 'sha1-f0447bf06aa65bf41cbcb8dc59be1676534b620c'
         owner_id: 36824654
         repo_id: 212301524
-    'labsn/sound-ci-helpers@v1.0.5':
-        ref: 'v1.0.5'
-        commit: 'sha1-8d23f568d34e481a2ce2bc94445795476d29b53a'
-        owner_id: 3766097
-        repo_id: 208063051
     'mlugg/setup-zig@v2.2.1':
         ref: 'v2.2.1'
         commit: 'sha1-d1434d08867e3ee9daa34448df10607b98908d29'
