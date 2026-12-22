@@ -10,7 +10,7 @@ linkFarm "zig-packages" [
   {
     name = "pbi-0.1.0-pn_yrI-UAQBxJMbte0h07egR1ZLxmjH8OgY31Ce4ggHT";
     path = fetchzip {
-      url = "https://github.com/haruki7049/pbi.zig/archive/de8bd27b63222e63ebbe7bb44761cc52e7a9a971.tar.gz";
+      url = "https://github.com/haruki7049/pbi.zig/archive/refs/tags/0.1.0.tar.gz";
       hash = "sha256-FbhR+/8WTN1rC7wfFxegilkKAo0FqvSn92zpwMV1FQU=";
     };
   }
